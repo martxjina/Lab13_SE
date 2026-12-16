@@ -51,3 +51,35 @@ class Model:
                  Se non si può percorrere alcun arco, ([gene_sorgente], 0).
         """
         # TODO
+        self.migliore = []
+        self.max_costo = float("-inf")
+
+        def ricorsione(nodo_corrente, visitati, percorso, costo):
+            if costo > self.max_costo:
+                self.max_costo = costo
+                self.migliore = list(percorso)
+
+            for vicino in self._grafo.neighbors(nodo_corrente):
+                peso = self._grafo[nodo_corrente][vicino]["correlazione"]
+                if peso > soglia and vicino not in visitati:
+                    visitati.add(vicino)
+                    percorso.append(vicino)
+
+                    ricorsione(vicino, visitati, percorso, costo+peso)
+
+                    percorso.pop()
+                    visitati.remove(vicino)
+
+        visitati_iniziali = {gene_sorgente}
+        percorso_iniziale = [gene_sorgente]
+        ricorsione(gene_sorgente, visitati_iniziali, percorso_iniziale, 0)
+
+        if not self.migliore:
+            return [gene_sorgente], 0
+
+        return self.migliore, self.max_costo
+
+
+
+
+
